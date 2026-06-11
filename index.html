@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Brasil TV Player</title>
+    <title>Brasil TV Player - Otimizado</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
 </head>
@@ -11,40 +11,56 @@
 
     <header class="bg-gray-800 p-4 shadow-md text-center">
         <h1 class="text-2xl font-bold text-green-400">🇧🇷 Brasil TV Player</h1>
-        <p class="text-xs text-gray-400 mt-1">Links dinâmicos e atualizados</p>
+        <p class="text-xs text-gray-400 mt-1">Versão Ultra Econômica para Dados Móveis</p>
     </header>
 
     <main class="flex-1 flex flex-col md:flex-row p-4 gap-4 max-w-7xl mx-auto w-full">
         
-        <div class="flex-1 bg-black rounded-lg overflow-hidden shadow-lg flex flex-col justify-center items-center relative min-h-[300px] md:min-h-[450px]">
-            <video id="video" controls class="w-full h-full object-contain hidden"></video>
+        <!-- PLAYER DE VÍDEO -->
+        <div class="flex-1 bg-black rounded-lg overflow-hidden shadow-lg flex flex-col justify-center items-center relative min-h-[240px] md:min-h-[450px]">
+            <video id="video" controls class="w-full h-full object-contain hidden" playsinline></video>
             <div id="player-placeholder" class="text-center p-6">
-                <p class="text-lg text-gray-400">Selecione um canal na lista ao lado para começar a assistir</p>
+                <p class="text-base text-gray-400">Selecione um canal abaixo para começar</p>
             </div>
         </div>
 
-        <div class="w-full md:w-80 bg-gray-800 rounded-lg p-4 shadow-lg flex flex-col h-[480px] md:h-[500px]">
-            <h2 class="text-lg font-semibold mb-2 border-b border-gray-700 pb-2 flex justify-between items-center">
-                <span>Canais</span>
-                <span id="channel-count" class="text-sm text-green-400 bg-gray-900 px-2 py-0.5 rounded-full">0</span>
-            </h2>
+        <!-- PAINEL DE CONTROLE E LISTA -->
+        <div class="w-full md:w-80 bg-gray-800 rounded-lg p-4 shadow-lg flex flex-col h-[520px]">
             
-            <div class="mb-3">
-                <label for="category-select" class="block text-xs text-gray-400 mb-1 font-medium">Filtrar por Categoria:</label>
-                <select id="category-select" class="w-full p-2 rounded bg-gray-700 text-sm text-gray-100 border border-gray-600 focus:outline-none focus:border-green-400 cursor-pointer">
-                    <option value="Todos">Todos os Canais</option>
-                    <option value="Favoritos">⭐ Meus Favoritos</option>
+            <!-- CONTROLE DE ECONOMIA DE DADOS -->
+            <div class="flex items-center justify-between bg-gray-900 p-3 rounded-md border border-gray-700 mb-3">
+                <div class="flex flex-col">
+                    <span class="text-xs font-bold text-green-400 flex items-center gap-1">📶 ECONOMIA DE DADOS</span>
+                    <span class="text-[10px] text-gray-400">Forçar menor resolução / buffer curto</span>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="datasaver-toggle" class="sr-only peer" checked>
+                    <div class="w-9 h-5 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-green-500"></div>
+                </label>
+            </div>
+
+            <!-- FILTROS RÁPIDOS -->
+            <div class="grid grid-cols-2 gap-2 mb-3">
+                <button id="btn-all-channels" class="py-1.5 px-3 rounded text-xs font-medium bg-green-600 text-white cursor-pointer transition-colors">Todos os Canais</button>
+                <button id="btn-fav-channels" class="py-1.5 px-3 rounded text-xs font-medium bg-gray-700 text-gray-300 hover:bg-gray-600 cursor-pointer transition-colors">⭐ Meus Favoritos (<span id="fav-count">0</span>)</button>
+            </div>
+            
+            <div id="category-box" class="mb-3">
+                <label for="category-select" class="block text-[11px] text-gray-400 mb-1 font-medium">Filtrar por Categoria:</label>
+                <select id="category-select" class="w-full p-2 rounded bg-gray-700 text-xs text-gray-100 border border-gray-600 focus:outline-none cursor-pointer">
+                    <option value="Todos">Todas as Categorias</option>
                 </select>
             </div>
 
-            <div id="channel-list" class="flex-1 overflow-y-auto space-y-2 pr-1">
-                <p class="text-gray-500 text-sm text-center mt-10 animate-pulse">Carregando lista de canais...</p>
+            <!-- LISTA DE CANAIS -->
+            <div id="channel-list" class="flex-1 overflow-y-auto space-y-2 pr-1 custom-scrollbar">
+                <p class="text-gray-500 text-sm text-center mt-10 animate-pulse">Sincronizando lista nacional...</p>
             </div>
         </div>
     </main>
 
-    <footer class="bg-gray-800 text-center p-3 text-xs text-gray-500">
-        Fontes de reprodução automatizadas via IPTV-Org Open Source.
+    <footer class="bg-gray-800 text-center p-3 text-[11px] text-gray-500">
+        Modo de compressão inteligente ativo. Economizando dados móveis.
     </footer>
 
     <script>
@@ -53,33 +69,114 @@
         const video = document.getElementById('video');
         const placeholder = document.getElementById('player-placeholder');
         const channelListContainer = document.getElementById('channel-list');
-        const channelCountEl = document.getElementById('channel-count');
         const categorySelect = document.getElementById('category-select');
+        const dataSaverToggle = document.getElementById('datasaver-toggle');
+        const favCountEl = document.getElementById('fav-count');
+
+        const btnAll = document.getElementById('btn-all-channels');
+        const btnFav = document.getElementById('btn-fav-channels');
 
         // Estados do Aplicativo
         let allChannels = [];
-        let favorites = JSON.parse(localStorage.getItem('brasil_tv_favorites')) || [];
+        // Agora salvamos por NOME do canal para evitar quebras quando as URLs mudarem na API
+        let favorites = JSON.parse(localStorage.getItem('brasil_tv_favorites_names')) || [];
         let currentCategory = 'Todos';
+        let showOnlyFavorites = false;
         let activeUrl = null;
+        let dataSaverMode = true;
 
-        // Função para iniciar o streaming M3U8
+        // Inicializa estado da economia de dados do localStorage se houver
+        if (localStorage.getItem('brasil_tv_datasaver') !== null) {
+            dataSaverMode = localStorage.getItem('brasil_tv_datasaver') === 'true';
+            dataSaverToggle.checked = dataSaverMode;
+        }
+
+        // Monitor do switch de Economia de Dados
+        dataSaverToggle.onchange = (e) => {
+            dataSaverMode = e.target.checked;
+            localStorage.setItem('brasil_tv_datasaver', dataSaverMode);
+            if (activeUrl) {
+                // Reinicia o player para aplicar as novas regras de consumo imediatamente
+                playStream(activeUrl);
+            }
+        };
+
+        // Alternadores de aba rápidos
+        btnAll.onclick = () => {
+            showOnlyFavorites = false;
+            btnAll.className = "py-1.5 px-3 rounded text-xs font-medium bg-green-600 text-white cursor-pointer";
+            btnFav.className = "py-1.5 px-3 rounded text-xs font-medium bg-gray-700 text-gray-300 hover:bg-gray-600 cursor-pointer";
+            document.getElementById('category-box').style.display = 'block';
+            renderChannels();
+        };
+
+        btnFav.onclick = () => {
+            showOnlyFavorites = true;
+            btnFav.className = "py-1.5 px-3 rounded text-xs font-medium bg-green-600 text-white cursor-pointer";
+            btnAll.className = "py-1.5 px-3 rounded text-xs font-medium bg-gray-700 text-gray-300 hover:bg-gray-600 cursor-pointer";
+            document.getElementById('category-box').style.display = 'none';
+            renderChannels();
+        };
+
+        // Função para iniciar o streaming M3U8 com otimização forçada de dados
         function playStream(url) {
             placeholder.classList.add('hidden');
             video.classList.remove('hidden');
 
+            // Destrói conexões anteriores ativas para limpar downloads em segundo plano
+            if (window.currentHls) {
+                window.currentHls.destroy();
+            }
+
+            // Configuração customizada do HLS para economizar dados de planos móveis
+            const hlsConfig = {
+                capLevelToPlayerSize: true, // Não baixa resoluções maiores do que o player físico na tela do celular
+                maxBufferLength: dataSaverMode ? 6 : 20, // Guarda só 6 segundos à frente se economia ativa (Menos desperdício de dados)
+                maxMaxBufferLength: dataSaverMode ? 10 : 35,
+                maxBufferSize: dataSaverMode ? 6 * 1024 * 1024 : 25 * 1024 * 1024, // Limita o tamanho do bloco em memória para 6MB
+                lowLatencyMode: dataSaverMode,
+                progressive: true
+            };
+
             if (Hls.isSupported()) {
-                const hls = new Hls();
+                const hls = new Hls(hlsConfig);
+                window.currentHls = hls;
                 hls.loadSource(url);
                 hls.attachMedia(video);
+                
                 hls.on(Hls.Events.MANIFEST_PARSED, () => {
-                    video.play().catch(err => console.log("Autoplay bloqueado pelo navegador:", err));
+                    // Se o modo de economia estiver ativo, força o player a rodar no nível de qualidade mais baixo do sinal
+                    if (dataSaverMode && hls.levels.length > 0) {
+                        let lowestLevel = 0;
+                        let lowestBitrate = hls.levels[0].bitrate;
+                        for (let i = 1; i < hls.levels.length; i++) {
+                            if (hls.levels[i].bitrate < lowestBitrate) {
+                                lowestBitrate = hls.levels[i].bitrate;
+                                lowestLevel = i;
+                            }
+                        }
+                        hls.currentLevel = lowestLevel;
+                        hls.loadLevel = lowestLevel;
+                    }
+                    video.play().catch(err => console.log("Aguardando clique de play:", err));
                 });
+
                 hls.on(Hls.Events.ERROR, function (event, data) {
                     if (data.fatal) {
-                        alert("Este canal está temporariamente fora do ar ou bloqueou o acesso do navegador.");
+                        switch (data.type) {
+                            case Hls.ErrorTypes.NETWORK_ERROR:
+                                hls.startLoad();
+                                break;
+                            case Hls.ErrorTypes.MEDIA_ERROR:
+                                hls.recoverMediaError();
+                                break;
+                            default:
+                                break;
+                        }
                     }
                 });
             } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+                // Suporte nativo para Safari / iOS
                 video.src = url;
                 video.addEventListener('loadedmetadata', () => {
                     video.play();
@@ -87,7 +184,7 @@
             }
         }
 
-        // Parser aprimorado para capturar group-title (categorias)
+        // Parser de M3U
         function parseM3U(data) {
             const lines = data.split('\n');
             const channels = [];
@@ -98,8 +195,6 @@
                 if (line.startsWith('#EXTINF:')) {
                     const nameIndex = line.lastIndexOf(',');
                     const name = nameIndex !== -1 ? line.substring(nameIndex + 1).trim() : 'Canal Sem Nome';
-                    
-                    // Extrai a categoria usando Expressão Regular
                     const groupMatch = line.match(/group-title="([^"]+)"/);
                     const category = groupMatch ? groupMatch[1] : 'Geral';
 
@@ -113,17 +208,9 @@
             return channels;
         }
 
-        // Atualiza as opções do painel de seleção de categorias
         function updateCategoryDropdown() {
-            // Mantém as opções padrão fixas
-            categorySelect.innerHTML = `
-                <option value="Todos">Todos os Canais</option>
-                <option value="Favoritos">⭐ Meus Favoritos</option>
-            `;
-            
-            // Pega todas as categorias únicas e organiza em ordem alfabética
+            categorySelect.innerHTML = `<option value="Todos">Todas as Categorias</option>`;
             const categories = [...new Set(allChannels.map(c => c.category))].sort();
-            
             categories.forEach(cat => {
                 if(cat && cat !== 'Geral') {
                     const opt = document.createElement('option');
@@ -132,79 +219,68 @@
                     categorySelect.appendChild(opt);
                 }
             });
-            
-            // Adiciona a categoria Geral no final se existir
-            if(allChannels.some(c => c.category === 'Geral')) {
-                const opt = document.createElement('option');
-                opt.value = 'Geral';
-                opt.textContent = 'Geral';
-                categorySelect.appendChild(opt);
-            }
-
             categorySelect.value = currentCategory;
         }
 
-        // Alterna o status de favorito de um canal
-        function toggleFavorite(url) {
-            const index = favorites.indexOf(url);
+        // Modificado para alternar favoritos utilizando o NOME estável do canal
+        function toggleFavorite(name) {
+            const index = favorites.indexOf(name);
             if (index > -1) {
-                favorites.splice(index, 1); // Remove dos favoritos
+                favorites.splice(index, 1);
             } else {
-                favorites.push(url); // Adiciona aos favoritos
+                favorites.push(name);
             }
-            localStorage.setItem('brasil_tv_favorites', JSON.stringify(favorites));
-            renderChannels(); // Atualiza a lista visualmente
+            localStorage.setItem('brasil_tv_favorites_names', JSON.stringify(favorites));
+            favCountEl.textContent = favorites.length;
+            renderChannels();
         }
 
-        // Renderiza os canais na tela aplicando os filtros ativos
+        // Renderização da interface de canais
         function renderChannels() {
             channelListContainer.innerHTML = '';
+            favCountEl.textContent = favorites.length;
             
-            // Filtragem
             let filtered = allChannels;
-            if (currentCategory === 'Favoritos') {
-                filtered = allChannels.filter(c => favorites.includes(c.url));
+            
+            if (showOnlyFavorites) {
+                filtered = allChannels.filter(c => favorites.includes(c.name));
             } else if (currentCategory !== 'Todos') {
                 filtered = allChannels.filter(c => c.category === currentCategory);
             }
 
-            channelCountEl.textContent = filtered.length;
-
             if (filtered.length === 0) {
-                channelListContainer.innerHTML = '<p class="text-gray-400 text-sm text-center mt-10">Nenhum canal encontrado.</p>';
+                channelListContainer.innerHTML = '<p class="text-gray-400 text-xs text-center mt-10">Nenhum canal nesta seção.</p>';
                 return;
             }
 
-            // Construção visual de cada item da lista
             filtered.forEach(channel => {
-                const isFav = favorites.includes(channel.url);
+                const isFav = favorites.includes(channel.name);
                 const isActive = activeUrl === channel.url;
 
-                // Container do canal (Flexbox)
                 const container = document.createElement('div');
-                container.className = `flex items-center rounded transition-colors overflow-hidden ${
-                    isActive ? 'bg-green-700 text-white font-semibold' : 'bg-gray-700 hover:bg-gray-600 text-gray-200'
+                container.className = `flex items-center rounded overflow-hidden min-h-[44px] ${
+                    isActive ? 'bg-green-700 text-white font-bold' : 'bg-gray-700 hover:bg-gray-600 text-gray-200'
                 }`;
 
-                // Botão principal (Nome do canal e reprodução)
+                // Área do botão de reprodução (Texto expandido para fácil toque no celular)
                 const playBtn = document.createElement('button');
-                playBtn.className = "flex-1 text-left p-3 text-sm truncate focus:outline-none cursor-pointer";
+                playBtn.className = "flex-1 text-left py-2 px-3 text-xs truncate focus:outline-none cursor-pointer h-full self-stretch";
                 playBtn.textContent = channel.name;
                 playBtn.onclick = () => {
                     activeUrl = channel.url;
-                    renderChannels(); // Recarrega para aplicar a cor de ativo
+                    renderChannels();
                     playStream(channel.url);
                 };
 
-                // Botão da Estrela (Favoritos)
+                // Botão da Estrela isolado (Maior e com espaçamento ideal para toque)
                 const favBtn = document.createElement('button');
-                favBtn.className = `p-3 text-base transition-all focus:outline-none cursor-pointer filter hover:scale-125 ${
+                favBtn.className = `px-4 py-2 text-lg focus:outline-none cursor-pointer self-stretch transition-transform active:scale-125 ${
                     isFav ? 'text-yellow-400' : 'text-gray-500 hover:text-yellow-400'
                 }`;
                 favBtn.innerHTML = isFav ? '★' : '☆';
                 favBtn.onclick = (e) => {
-                    e.stopPropagation(); // Evita dar play ao favoritar
-                    toggleFavorite(channel.url);
+                    e.stopPropagation();
+                    toggleFavorite(channel.name);
                 };
 
                 container.appendChild(playBtn);
@@ -213,31 +289,25 @@
             });
         }
 
-        // Monitor de mudança na categoria selecionada
         categorySelect.onchange = (e) => {
             currentCategory = e.target.value;
             renderChannels();
         };
 
-        // Buscar dados da API do IPTV-Org
         async function fetchChannels() {
             try {
                 const response = await fetch(M3U_URL);
-                if (!response.ok) throw new Error('Erro ao buscar lista');
+                if (!response.ok) throw new Error();
                 const data = await response.text();
                 
                 allChannels = parseM3U(data);
-                
                 updateCategoryDropdown();
                 renderChannels();
-
             } catch (error) {
-                console.error(error);
-                channelListContainer.innerHTML = '<p class="text-red-400 text-sm text-center">Erro ao carregar os canais. Tente novamente mais tarde.</p>';
+                channelListContainer.innerHTML = '<p class="text-red-400 text-xs text-center">Falha ao conectar na lista de canais.</p>';
             }
         }
 
-        // Inicialização do Player
         fetchChannels();
     </script>
 </body>
